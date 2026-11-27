@@ -29,7 +29,7 @@
    Manajemen Perjalanan
   </span>
  </div>
- <nav class="flex-1 px-4 space-y-1" data-active-classes="bg-surface-container-highest text-primary font-title-sm font-semibold rounded-lg">
+ <nav class="min-h-0 flex-1 overflow-y-auto px-4 space-y-1" data-active-classes="bg-surface-container-highest text-primary font-title-sm font-semibold rounded-lg">
   <a class="operator-nav-link" href="{{ route('operations.dashboard') }}">
    <span class="material-symbols-outlined text-[20px]">
     monitoring
@@ -55,6 +55,12 @@
    </span>
   </a>
   @can('manage-operations')
+  @foreach (['kota-asal' => ['location_on', 'Kota Asal'], 'kota-tujuan' => ['flag', 'Kota Tujuan'], 'armada' => ['airport_shuttle', 'Armada']] as $type => [$icon, $label])
+  <a @class(['operator-nav-link', 'is-active' => request()->routeIs('operations.master.*') && request()->route('type') === $type]) href="{{ route('operations.master.index', $type) }}" @if(request()->routeIs('operations.master.*') && request()->route('type') === $type) aria-current="page" @endif>
+   <span class="material-symbols-outlined text-[20px]" aria-hidden="true">{{ $icon }}</span>
+   <span class="font-title-sm text-title-sm">{{ $label }}</span>
+  </a>
+  @endforeach
   <a class="operator-nav-link" href="{{ route('operations.dashboard') }}#tambah-jadwal">
    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_road</span>
    <span class="font-title-sm text-title-sm">Tambah Jadwal</span>

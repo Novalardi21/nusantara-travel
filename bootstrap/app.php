@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->validateCsrfTokens(except: ['pembayaran/midtrans/notifikasi']);
 
         $middleware->redirectUsersTo(fn (): string => route(
             Auth::guard('admin')->check() || Auth::guard('operator')->check()

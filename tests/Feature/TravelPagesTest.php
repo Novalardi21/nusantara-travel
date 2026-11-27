@@ -25,7 +25,7 @@ class TravelPagesTest extends TestCase
         DB::table('pesan')->insert(['id_jadwal' => $schedule, 'id_member' => $member->id_member, 'nomor_kursi' => '1', 'status' => 'Belum Bayar']);
 
         $this->actingAs($member, 'member')->get(route('payment'))->assertOk()
-            ->assertSee('Konfirmasi Pembayaran')
+            ->assertSee('Pembayaran Pesanan')
             ->assertSee('Nomor Rekening Pengirim')
             ->assertSee('Riwayat Reservasi &amp; Tiket Saya', false);
     }

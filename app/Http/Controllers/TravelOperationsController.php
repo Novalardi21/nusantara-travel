@@ -53,7 +53,15 @@ class TravelOperationsController extends Controller
             throw ValidationException::withMessages(['tgl_berangkat' => 'Jadwal harus berangkat pada waktu yang akan datang.']);
         }
 
-        DB::table('jadwal')->insert($input);
+        DB::transaction(function () use ($input): void {
+            foreach (['kota_asal' => 'id_kota_asal', 'kota_tujuan' => 'id_kota_tujuan', 'kendaraan' => 'id_mobil'] as $table => $key) {
+                $record = DB::table($table)->where($key, $input[$key])->lockForUpdate()->first();
+                if (! $record) {
+                    throw ValidationException::withMessages([$key => 'Data pilihan sudah tidak tersedia. Silakan pilih kembali.']);
+                }
+            }
+            DB::table('jadwal')->insert($input);
+        });
 
         return back()->with('status', 'Jadwal keberangkatan berhasil ditambahkan.');
     }

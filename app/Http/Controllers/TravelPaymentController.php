@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\MidtransGateway;
 use App\Services\TravelQueries;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +15,7 @@ use Illuminate\View\View;
 
 class TravelPaymentController extends Controller
 {
-    public function index(Request $request, TravelQueries $travel): View
+    public function index(Request $request, TravelQueries $travel, MidtransGateway $gateway): View
     {
         $memberId = $request->user('member')->getAuthIdentifier();
         $bookings = $travel->bookings()->where('p.id_member', $memberId)->orderByDesc('p.id_pesan')->paginate(12)->withQueryString();
@@ -24,6 +25,8 @@ class TravelPaymentController extends Controller
         abort_if($request->filled('pesanan') && ! $booking, 404);
 
         return view('pages.member.payment', [
+            'gatewayReady' => $gateway->ready(),
+            'gatewayPayment' => $booking ? DB::table('midtrans_payments')->where('id_pesan', $booking->id_pesan)->latest('id')->first() : null,
             'bookings' => $bookings,
             'booking' => $booking,
             'canConfirm' => $booking && $travel->isUpcoming($booking) && in_array($booking->status, ['Belum Bayar', 'Ditolak'], true),
@@ -48,6 +51,11 @@ class TravelPaymentController extends Controller
 
                 if (! $schedule || ! $travel->isUpcoming($schedule) || ! in_array($order->status, ['Belum Bayar', 'Ditolak'], true)) {
                     throw ValidationException::withMessages(['payment' => 'Pesanan ini tidak dapat menerima konfirmasi baru.']);
+                }
+
+                if (DB::table('midtrans_payments')->where('id_pesan', $booking)
+                    ->whereNotIn('status', MidtransGateway::TERMINAL_FAILURES)->exists()) {
+                    throw ValidationException::withMessages(['payment' => 'Pembayaran Midtrans masih aktif. Selesaikan atau cek status pembayaran terlebih dahulu.']);
                 }
 
                 $receiptNumber = 'RES-'.Str::upper(Str::random(16));

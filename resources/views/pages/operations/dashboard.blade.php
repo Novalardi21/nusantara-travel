@@ -2,7 +2,7 @@
     <div class="mx-auto grid max-w-7xl gap-6">
         <header>
             <h1 class="text-headline-md font-bold">Ringkasan Operasional &amp; Tiket</h1>
-            <p class="mt-2 text-on-surface-variant">{{ Gate::allows('manage-operations') ? 'Kelola jadwal keberangkatan dan pantau keluhan pelanggan.' : 'Lihat jadwal, manifest penumpang, dan status pembayaran.' }}</p>
+            <p class="mt-2 text-on-surface-variant">{{ Gate::allows('manage-operations') ? 'Kelola data kota, armada, jadwal keberangkatan, dan keluhan pelanggan.' : 'Lihat jadwal, manifest penumpang, dan status pembayaran.' }}</p>
         </header>
         <x-feedback />
         <x-operations.metrics :$totalBookings :$pending :$paid :total-complaints="$totalComplaints ?? null" />
